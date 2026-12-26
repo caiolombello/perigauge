@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Remove what install.sh installed. Configuration and state are kept unless
-# --purge is given. Never uses sudo and never edits Plasma panels.
+# --purge is given. Never uses sudo and never edits panels.
 set -euo pipefail
 
 dry_run=0
@@ -21,6 +21,7 @@ state_home="${XDG_STATE_HOME:-${HOME}/.local/state}"
 [[ "${config_home}" = /* ]] || config_home="${HOME}/.config"
 [[ "${state_home}" = /* ]] || state_home="${HOME}/.local/state"
 plasmoid_id="io.github.caiolombello.perigauge"
+extension_dir="${data_home}/gnome-shell/extensions/perigauge@caiolombello.github.io"
 
 run() {
     if (( dry_run )); then
@@ -48,6 +49,9 @@ if [[ -e "${config_home}/perigauge/exports" || -L "${config_home}/perigauge/expo
 fi
 if command -v kpackagetool6 >/dev/null && kpackagetool6 --type Plasma/Applet --list 2>/dev/null | grep -Fqx "${plasmoid_id}"; then
     run kpackagetool6 --type Plasma/Applet --remove "${plasmoid_id}"
+fi
+if [[ -e "${extension_dir}" || -L "${extension_dir}" ]]; then
+    run rm -r -- "${extension_dir}"
 fi
 for path in \
     "${HOME}/.local/bin/perigauge" \
