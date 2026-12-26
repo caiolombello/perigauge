@@ -14,13 +14,15 @@ or GNOME panel, with low-battery notifications. One Rust binary, local only, no 
 
 Battery readings verified on hardware: Keychron M6 through the Ultra-Link 8K
 receiver, MX Keys over Bluetooth and Galaxy Buds3 Pro over Bluetooth (left,
-right and case), on KDE Plasma 6.6 / Ubuntu 26.04. Logitech receiver
+right and case), on KDE Plasma 6.6 / Ubuntu 26.04; Keychron M6 8K and V1 Ultra 8K
+over Bluetooth, on KDE Plasma / Fedora 45. Logitech receiver
 connections and MX Master 3S are implemented and tested with fixtures, but
 still await hardware validation. See [compatibility](docs/COMPATIBILITY.md).
 
 | Device | Link | How |
 |---|---|---|
 | Keychron M6 | Ultra-Link 8K | vendor HID report |
+| Keychron M6 8K, V1 Ultra 8K | Bluetooth | UPower |
 | Logitech MX Keys | Bluetooth (verified), Unifying (hardware pending) | HID++ 2.0 (0x1004/0x1000/0x1001) |
 | Logitech MX Master 3S | Logi Bolt, Bluetooth (hardware pending) | HID++ 2.0 (0x1004/0x1000/0x1001) |
 | Samsung Galaxy Buds3 Pro | Bluetooth | Samsung SPP status: left, right, case |
