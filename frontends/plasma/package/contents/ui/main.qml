@@ -13,6 +13,8 @@ PlasmoidItem {
     readonly property string baseCommand: "/bin/sh -c 'p=\"$HOME/.local/bin/perigauge\"; [ -x \"$p\" ] || p=perigauge; exec \"$p\" status --json"
     readonly property string command: baseCommand + "'"
     readonly property string refreshCommand: baseCommand + " --refresh'"
+    // Shown as a hint, never run; install.sh keeps a copy of the rule there.
+    readonly property string udevCommand: "sudo install -m 644 \"${XDG_DATA_HOME:-$HOME/.local/share}/perigauge/70-perigauge.rules\" /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=hidraw"
 
     property var snapshot: ({})
     property bool hasData: false

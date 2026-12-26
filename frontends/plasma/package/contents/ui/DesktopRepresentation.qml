@@ -12,7 +12,6 @@ Item {
 
     required property var host
 
-    readonly property string udevCommand: "sudo install -m 644 packaging/udev/70-perigauge.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger"
     readonly property real gu: Kirigami.Units.gridUnit
     readonly property string configured: Plasmoid.configuration.desktopLayout
     readonly property var present: host.presentDevices
@@ -121,7 +120,7 @@ Item {
                     delegate: Banner {
                         required property var modelData
                         message: modelData.detail || modelData.code || ""
-                        hint: modelData.code === "hidraw-permission-denied" ? desk.udevCommand : ""
+                        hint: modelData.code === "hidraw-permission-denied" ? desk.host.udevCommand : ""
                         iconName: "data-warning"
                     }
                 }

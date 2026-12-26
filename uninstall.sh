@@ -54,11 +54,15 @@ for path in \
     "${config_home}/systemd/user/perigauge.service" \
     "${data_home}/applications/perigauge.desktop" \
     "${data_home}/icons/hicolor/scalable/apps/perigauge.svg" \
-    "${data_home}/icons/hicolor/symbolic/apps/perigauge-symbolic.svg"; do
+    "${data_home}/icons/hicolor/symbolic/apps/perigauge-symbolic.svg" \
+    "${data_home}/perigauge/70-perigauge.rules"; do
     if [[ -e "${path}" ]]; then
         run rm -- "${path}"
     fi
 done
+if [[ -d "${data_home}/perigauge" ]]; then
+    run rmdir --ignore-fail-on-non-empty -- "${data_home}/perigauge"
+fi
 if command -v systemctl >/dev/null; then
     run systemctl --user daemon-reload
 fi

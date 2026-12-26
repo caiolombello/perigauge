@@ -41,12 +41,19 @@ run() {
     fi
 }
 
-if [[ ! -x "${binary}" ]]; then
-    if ! command -v cargo >/dev/null; then
-        printf 'install.sh: %s not built and cargo is not available\n' "${binary}" >&2
+# A release tarball ships the binary and no Cargo.toml. In a source checkout,
+# build it, or accept an existing build only if it is of this very version.
+if [[ -f "${repo}/Cargo.toml" ]]; then
+    version=$(sed -n 's/^version = "\(.*\)"/\1/p' "${repo}/Cargo.toml" | head -n 1)
+    if command -v cargo >/dev/null; then
+        run cargo build --release --locked --manifest-path "${repo}/Cargo.toml" --target-dir "${repo}/target"
+    elif [[ ! -x "${binary}" || "$("${binary}" --version)" != "perigauge ${version}" ]]; then
+        printf 'install.sh: %s is missing or not version %s, and cargo is not available\n' "${binary}" "${version}" >&2
         exit 1
     fi
-    run cargo build --release --locked --manifest-path "${repo}/Cargo.toml"
+elif [[ ! -x "${binary}" ]]; then
+    printf 'install.sh: %s is missing; extract the release tarball again\n' "${binary}" >&2
+    exit 1
 fi
 
 run install -d -m 700 "${bin_dir}"
@@ -55,10 +62,14 @@ run install -D -m 644 "${repo}/packaging/systemd/perigauge.service" "${config_ho
 run install -D -m 644 "${repo}/packaging/perigauge.desktop" "${data_home}/applications/perigauge.desktop"
 run install -D -m 644 "${repo}/branding/perigauge.svg" "${data_home}/icons/hicolor/scalable/apps/perigauge.svg"
 run install -D -m 644 "${repo}/branding/perigauge-symbolic.svg" "${data_home}/icons/hicolor/symbolic/apps/perigauge-symbolic.svg"
+# A copy for the command shown by the widget; installing it stays a sudo step.
+run install -D -m 644 "${repo}/packaging/udev/70-perigauge.rules" "${data_home}/perigauge/70-perigauge.rules"
 
+widget_upgraded=0
 if [[ -d "${plasmoid}" ]] && command -v kpackagetool6 >/dev/null; then
     if kpackagetool6 --type Plasma/Applet --list 2>/dev/null | grep -Fqx "${plasmoid_id}"; then
         run kpackagetool6 --type Plasma/Applet --upgrade "${plasmoid}"
+        widget_upgraded=1
     else
         run kpackagetool6 --type Plasma/Applet --install "${plasmoid}"
     fi
@@ -66,6 +77,8 @@ fi
 
 if command -v systemctl >/dev/null; then
     run systemctl --user daemon-reload
+    # On upgrades, replace a running daemon of the previous version.
+    run systemctl --user try-restart perigauge.service
     if (( enable_service )); then
         run systemctl --user enable --now perigauge.service
     fi
@@ -84,6 +97,9 @@ Next steps:
   - Notifications:       systemctl --user enable --now perigauge.service
   - Widget:              add "PeriGauge" in the panel edit mode
   - HID access (sudo, review SECURITY.md first):
-      sudo install -m 644 ${repo}/packaging/udev/70-perigauge.rules /etc/udev/rules.d/
+      sudo install -m 644 "${data_home}/perigauge/70-perigauge.rules" /etc/udev/rules.d/
       sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=hidraw
 EOF
+if (( widget_upgraded )); then
+    printf '  - Upgraded widget:     log in again, or run\n      systemctl --user restart plasma-plasmashell.service\n'
+fi
