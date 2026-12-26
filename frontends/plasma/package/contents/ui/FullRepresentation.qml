@@ -9,7 +9,6 @@ PlasmaExtras.Representation {
 
     required property var host
 
-    readonly property string udevCommand: "sudo install -m 644 packaging/udev/70-perigauge.rules /etc/udev/rules.d/ && sudo udevadm control --reload && sudo udevadm trigger"
     property bool outExpanded: false
 
     Layout.minimumWidth: Kirigami.Units.gridUnit * 20
@@ -98,7 +97,7 @@ PlasmaExtras.Representation {
                 delegate: Banner {
                     required property var modelData
                     message: modelData.detail || modelData.code || ""
-                    hint: modelData.code === "hidraw-permission-denied" ? full.udevCommand : ""
+                    hint: modelData.code === "hidraw-permission-denied" ? full.host.udevCommand : ""
                     iconName: "data-warning"
                 }
             }

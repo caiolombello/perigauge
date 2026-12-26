@@ -1,10 +1,12 @@
 [package]
 name = "perigauge"
-version = "0.1.0-alpha.3"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Battery levels of wireless peripherals on the Linux desktop"
 license = "MIT"
+homepage = "https://caiolombello.github.io/perigauge/"
+repository = "https://github.com/caiolombello/perigauge"
 publish = false
 
 [dependencies]

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PeriGauge — bateria dos seus periféricos no Linux</title>
-<meta name="description" content="Monitor de bateria de mouses, teclados e fones Bluetooth para o desktop Linux. Núcleo em Rust, local, sem rede e sem telemetria. Pré-alpha 0.1.0-alpha.3.">
+<meta name="description" content="Monitor de bateria de mouses, teclados e fones Bluetooth para o desktop Linux. Núcleo em Rust, local, sem rede e sem telemetria. Versão 1.0.0.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F6F7FC" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1124" media="(prefers-color-scheme: dark)">
@@ -16,12 +16,12 @@
 <meta property="og:site_name" content="PeriGauge">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="PeriGauge — bateria dos seus periféricos no Linux">
-<meta property="og:description" content="Monitor de bateria de mouses, teclados e fones Bluetooth para o desktop Linux. Núcleo em Rust, local, sem rede e sem telemetria. Pré-alpha 0.1.0-alpha.3.">
+<meta property="og:description" content="Monitor de bateria de mouses, teclados e fones Bluetooth para o desktop Linux. Núcleo em Rust, local, sem rede e sem telemetria. Versão 1.0.0.">
 <meta property="og:image" content="https://caiolombello.github.io/perigauge/assets/perigauge-social-card.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="PeriGauge: bateria dos periféricos no Linux. Pré-alpha 0.1.0-alpha.3.">
+<meta property="og:image:alt" content="PeriGauge: bateria dos periféricos no Linux. Versão 1.0.0.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="stylesheet" href="style.css">
@@ -40,7 +40,7 @@
  <symbol id="i-gen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></symbol>
 </svg>
 
-<p class="prerelease"><span class="wrap" style="display:block"><strong>Pré-alpha 0.1.0-alpha.3.</strong> Leituras verificadas em hardware com Keychron M6, MX Keys via Bluetooth e Galaxy Buds3 Pro; receptores Logitech e MX Master 3S ainda dependem de validação em hardware.</span></p>
+<p class="prerelease"><span class="wrap" style="display:block"><strong>Versão 1.0.0.</strong> Leituras verificadas em hardware com Keychron M6, MX Keys via Bluetooth e Galaxy Buds3 Pro; receptores Logitech e MX Master 3S ainda dependem de validação em hardware.</span></p>
 
 <header class="site-header">
  <div class="wrap header-inner">
@@ -60,11 +60,11 @@
 <section class="hero">
  <div class="wrap hero-grid">
   <div>
-   <span class="badge">Pré-alpha · Linux · KDE Plasma 6 primeiro</span>
+   <span class="badge">Estável · Linux · KDE Plasma 6 primeiro</span>
    <h1>A bateria do mouse, do teclado e dos fones, no seu painel.</h1>
    <p class="lead">PeriGauge mostra um medidor por dispositivo no painel, na área de trabalho e num popup, e avisa antes de acabar. Escolha gauge circular ou barras, incluindo fone esquerdo, direito e estojo. Dispositivos desconectados ficam ocultos por padrão. Um único binário em Rust, tudo local: sem Solaar, sem rede, sem telemetria.</p>
    <div class="actions">
-    <a class="btn" href="#instalar">Ver instalação (pré-alpha)</a>
+    <a class="btn" href="#instalar">Ver instalação</a>
     <a class="btn btn-ghost" href="#dispositivos">Dispositivos suportados</a>
     <a class="btn btn-ghost" href="https://github.com/caiolombello/perigauge">Código no GitHub</a>
    </div>
@@ -92,7 +92,7 @@
   <p class="lead">Separamos o que foi testado em hardware do que ainda está em desenvolvimento. Nenhum dispositivo é listado como suportado sem indicar o nível de evidência.</p>
   <div class="table-wrap" tabindex="0" role="region" aria-label="Matriz de compatibilidade (role horizontalmente em telas estreitas)">
   <table>
-   <caption>Compatibilidade por dispositivo e nível de evidência. Pré-alpha.</caption>
+   <caption>Compatibilidade por dispositivo e nível de evidência.</caption>
    <thead><tr><th scope="col">Dispositivo</th><th scope="col">Conexão</th><th scope="col">Backend</th><th scope="col">Evidência</th><th scope="col">Observações</th></tr></thead>
    <tbody>
     <tr><th scope="row">Keychron M6</th><td>Receptor Keychron Ultra-Link 8K</td><td>Protocolo HID de fornecedor</td><td><span class="state s-ok"><svg class="" aria-hidden="true" focusable="false"><use href="#i-ok"/></svg>Verificado em hardware</span></td><td>Lido de um M6 real pelo receptor Ultra-Link 8K.</td></tr>
@@ -144,14 +144,14 @@
 <section id="instalar">
  <div class="wrap">
   <p class="eyebrow">Instalação</p>
-  <h2>Instalação (pré-alpha)</h2>
-  <p class="lead">Binário para Linux x86_64 com glibc 2.39 ou superior, testado no Ubuntu 26.04 com KDE Plasma 6. Confira o checksum e simule antes de instalar; tudo vai para o seu usuário, sem sudo. Para compilar do código-fonte, veja o README.</p>
+  <h2>Instale no seu usuário</h2>
+  <p class="lead">Binário para Linux x86_64 com glibc 2.34 ou superior e systemd; o widget exige KDE Plasma 6. Confira o checksum e simule antes de instalar; tudo vai para o seu usuário, sem sudo. Para compilar do código-fonte, veja o README.</p>
   <div class="code"><pre id="cmds"><code># baixar a release e conferir o checksum
-curl -LO https://github.com/caiolombello/perigauge/releases/download/v0.1.0-alpha.3/perigauge-0.1.0-alpha.3-x86_64-linux.tar.gz
-curl -LO https://github.com/caiolombello/perigauge/releases/download/v0.1.0-alpha.3/SHA256SUMS
+curl -LO https://github.com/caiolombello/perigauge/releases/download/v1.0.0/perigauge-1.0.0-x86_64-linux.tar.gz
+curl -LO https://github.com/caiolombello/perigauge/releases/download/v1.0.0/SHA256SUMS
 sha256sum -c SHA256SUMS
-tar xf perigauge-0.1.0-alpha.3-x86_64-linux.tar.gz
-cd perigauge-0.1.0-alpha.3
+tar xf perigauge-1.0.0-x86_64-linux.tar.gz
+cd perigauge-1.0.0
 # simular; depois instalar com o serviço de notificações
 ./install.sh --dry-run
 ./install.sh --enable-service</code></pre></div>
@@ -168,7 +168,7 @@ cd perigauge-0.1.0-alpha.3
   <p class="eyebrow">Roadmap</p>
   <h2>O que vem a seguir</h2>
   <ul class="grid">
-   <li class="card"><h3>0.1.0-alpha.3</h3><p>Desconectados ocultos por padrão e leitura do MX Keys via Bluetooth verificada. Publicado em outubro de 2026.</p></li>
+   <li class="card"><h3>PeriGauge 1.0</h3><p>Primeira versão estável: comandos, configuração e contrato JSON mantêm compatibilidade em toda a série 1.x.</p></li>
    <li class="card"><h3>Plasmoid KDE Plasma 6</h3><p>Baterias sempre à vista no painel e na área de trabalho; popup com o mesmo estilo do painel.</p></li>
    <li class="card"><h3>Extensão GNOME Shell</h3><p>Planejada para depois do plasmoid.</p></li>
    <li class="card"><h3>Mais dispositivos</h3><p>Mais periféricos conforme houver hardware para verificar. Cada um com seu nível de evidência.</p></li>
@@ -179,7 +179,7 @@ cd perigauge-0.1.0-alpha.3
 
 <footer>
  <div class="wrap foot">
-  <p>PeriGauge · pré-alpha · local-first.</p>
+  <p>PeriGauge · local-first.</p>
   <p><a href="https://github.com/caiolombello/perigauge">Código no GitHub</a> · <a href="https://github.com/caiolombello/perigauge/releases">Releases</a> · <a href="COMPATIBILITY.md">COMPATIBILITY.md</a></p>
  </div>
 </footer>

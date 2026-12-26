@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.0.0 — 2026-12-26
+
+First stable release. Commands, `config.toml` and JSON schema 1 stay
+compatible throughout 1.x; the README describes what the promise covers.
+
+- Fixed: **Refresh** and `status --refresh` no longer mark connected Galaxy
+  Buds as out of range when their last update is older than three collection
+  intervals. The earbuds only report when something changes.
+- Fixed: `doctor` no longer reports a running daemon as stopped after a manual
+  refresh.
+- Fixed: upgrading with `install.sh` restarts a running service instead of
+  leaving the previous version in memory, and a source checkout never installs
+  a leftover build of another version.
+- Fixed: the udev command shown by the widget works from any directory;
+  `install.sh` keeps a copy of the rule in `~/.local/share/perigauge`.
+- CLI texts, configuration warnings and issue details follow `language` in
+  `config.toml`; help is shown in one language instead of mixing two.
+- Optional, experimental passive export for Orla (`perigauge export orla`),
+  off by default. Device names are shared only with `--with-names`.
+- The prebuilt binary runs on glibc 2.34 or newer.
+- Continuous integration, and release tarballs built from the tag.
+
+Known limitations: Logitech receiver connections and MX Master 3S still await
+hardware validation. Widget texts are in English only. If a Logitech device is
+first seen through UPower and later through HID++, its notification memory and
+overrides restart under the new id.
+
 ## 0.1.0-alpha.3 — 2026-10-08
 
 - Hide disconnected devices by default in the panel, popup and desktop card.

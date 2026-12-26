@@ -78,18 +78,33 @@ impl Config {
     pub fn parse(text: &str) -> Result<(Config, Vec<String>), String> {
         let mut config: Config = toml::from_str(text).map_err(|e| e.to_string())?;
         let mut warnings = Vec::new();
-        if !(10..=3600).contains(&config.interval_seconds) {
-            warnings.push(format!("interval_seconds={} fora de 10..3600; usando 30", config.interval_seconds));
-            config.interval_seconds = 30;
-        }
         if !matches!(config.language.as_str(), "auto" | "pt" | "en") {
-            warnings.push(format!("language={:?} inválido (auto, pt, en); usando auto", config.language));
-            config.language = "auto".into();
+            let invalid = std::mem::replace(&mut config.language, "auto".into());
+            warnings.push(if config.portuguese() {
+                format!("language={invalid:?} inválido (auto, pt, en); usando auto")
+            } else {
+                format!("invalid language={invalid:?} (auto, pt, en); using auto")
+            });
+        }
+        let pt = config.portuguese();
+        if !(10..=3600).contains(&config.interval_seconds) {
+            let value = config.interval_seconds;
+            warnings.push(if pt {
+                format!("interval_seconds={value} fora de 10..3600; usando 30")
+            } else {
+                format!("interval_seconds={value} outside 10..3600; using 30")
+            });
+            config.interval_seconds = 30;
         }
         let n = &config.notifications;
         let ordered = 0 < n.shutdown && n.shutdown < n.critical && n.critical < n.warning && n.warning < 100;
         if !ordered || n.hysteresis > 20 {
-            warnings.push("limites de notificação inválidos (exige 0 < shutdown < critical < warning < 100, hysteresis <= 20); usando padrões".into());
+            let rule = "0 < shutdown < critical < warning < 100, hysteresis <= 20";
+            warnings.push(if pt {
+                format!("limites de notificação inválidos (exige {rule}); usando padrões")
+            } else {
+                format!("invalid notification thresholds (requires {rule}); using defaults")
+            });
             config.notifications = Notifications { enabled: n.enabled, charged: n.charged, ..Notifications::default() };
         }
         Ok((config, warnings))
@@ -99,7 +114,8 @@ impl Config {
         let path = config_dir().join("config.toml");
         match fs::read_to_string(&path) {
             Ok(text) => Config::parse(&text).unwrap_or_else(|error| {
-                (Config::default(), vec![format!("{}: {error}; usando padrões", path.display())])
+                let action = if crate::notify::portuguese() { "usando padrões" } else { "using defaults" };
+                (Config::default(), vec![format!("{}: {error}; {action}", path.display())])
             }),
             Err(error) if error.kind() == io::ErrorKind::NotFound => (Config::default(), Vec::new()),
             Err(error) => (Config::default(), vec![format!("{}: {error}", path.display())]),
@@ -213,6 +229,15 @@ notifications = false
         assert_eq!(config.interval_seconds, 30);
         assert_eq!(config.notifications.warning, 20);
         assert!(!config.notifications.charged, "unrelated choices are preserved");
+    }
+
+    #[test]
+    fn warnings_follow_the_configured_language() {
+        let warning = |language: &str| {
+            Config::parse(&format!("language = \"{language}\"\ninterval_seconds = 1")).unwrap().1.remove(0)
+        };
+        assert_eq!(warning("en"), "interval_seconds=1 outside 10..3600; using 30");
+        assert_eq!(warning("pt"), "interval_seconds=1 fora de 10..3600; usando 30");
     }
 
     #[test]

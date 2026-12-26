@@ -3,7 +3,7 @@
   <img src="branding/perigauge-wordmark-light.svg" alt="PeriGauge" width="320">
 </picture>
 
-# PeriGauge — pre-alpha
+# PeriGauge
 
 [Website](https://caiolombello.github.io/perigauge/en/) ·
 [Português](https://caiolombello.github.io/perigauge/) ·
@@ -12,11 +12,11 @@
 Battery levels of your wireless mouse, keyboard and earbuds in the Linux
 panel, with low-battery notifications. One Rust binary, local only, no Solaar.
 
-**0.1.0-alpha.3.** Battery readings verified on hardware: Keychron M6 through
-the Ultra-Link 8K receiver, MX Keys over Bluetooth and Galaxy Buds3 Pro over
-Bluetooth (left, right and case), on KDE Plasma 6.6 / Ubuntu 26.04.
-Logitech receiver connections and MX Master 3S still await hardware validation.
-See [compatibility](docs/COMPATIBILITY.md).
+Battery readings verified on hardware: Keychron M6 through the Ultra-Link 8K
+receiver, MX Keys over Bluetooth and Galaxy Buds3 Pro over Bluetooth (left,
+right and case), on KDE Plasma 6.6 / Ubuntu 26.04. Logitech receiver
+connections and MX Master 3S are implemented and tested with fixtures, but
+still await hardware validation. See [compatibility](docs/COMPATIBILITY.md).
 
 | Device | Link | How |
 |---|---|---|
@@ -28,11 +28,12 @@ See [compatibility](docs/COMPATIBILITY.md).
 
 ## Install
 
-Linux x86_64 with systemd and D-Bus; KDE Plasma 6 for the widget. From the
+Linux x86_64 with glibc 2.34 or newer, systemd and D-Bus; KDE Plasma 6 for the
+widget. From the
 [release](https://github.com/caiolombello/perigauge/releases):
 
 ```sh
-v=0.1.0-alpha.3
+v=1.0.0
 curl -LO https://github.com/caiolombello/perigauge/releases/download/v$v/perigauge-$v-x86_64-linux.tar.gz
 curl -LO https://github.com/caiolombello/perigauge/releases/download/v$v/SHA256SUMS
 sha256sum -c SHA256SUMS
@@ -42,8 +43,12 @@ tar xf perigauge-$v-x86_64-linux.tar.gz && cd perigauge-$v
 perigauge doctor
 ```
 
-From source (Rust 1.85+): `cargo build --release --locked`, then the same
-`./install.sh` steps from the repository root.
+From source (Rust 1.85+), run the same `./install.sh` steps from the repository
+root; it builds the binary first.
+
+To upgrade, run the new version's `./install.sh`: it keeps your settings and
+restarts the service if it is running. Plasma loads the new widget at the next
+login or after `systemctl --user restart plasma-plasmashell.service`.
 
 `install.sh` writes only to your XDG directories: the binary in
 `~/.local/bin`, the user service, a desktop entry (notification identity),
@@ -76,8 +81,12 @@ devices, uncheck that option.
 perigauge status            # table
 perigauge status --json     # contract consumed by the widgets
 perigauge status --refresh  # read devices now instead of the recent cache
+perigauge doctor            # access, backends, notifications and daemon
 perigauge notify-test
 ```
+
+`doctor` is a report for people: it marks problems with `[!!]` and always exits
+with 0. Use `status --json` in scripts.
 
 The daemon (`systemctl --user status perigauge`) reads every 30 s, keeps the
 earbuds' channel open and sends notifications: warning at 20 %, critical at
@@ -89,7 +98,7 @@ Optional `~/.config/perigauge/config.toml` (reloaded every cycle):
 
 ```toml
 interval_seconds = 30
-language = "auto"          # or "pt", "en"
+language = "auto"          # or "pt", "en"; CLI texts and notifications
 
 [notifications]
 enabled = true
@@ -156,7 +165,8 @@ The fixed export is
 `formatVersion: "0.1-experimental"`, `producer: "perigauge"`, camelCase keys
 and millisecond timestamps. It contains generic kinds/links, presence/staleness,
 observation time, battery state and up to three unique left/right/case components;
-no device IDs, names, aliases, backend identifiers, errors or issue details.
+no device IDs, backend identifiers, errors or issue details, and no names or
+aliases unless enabled with `--with-names`.
 Devices hidden in either the collected snapshot or freshly parsed current
 configuration are omitted. Malformed/unreadable current configuration fails the
 export closed rather than exposing devices through default settings.
@@ -184,21 +194,35 @@ upstream acceptance, native integration or stable SDK guarantee.
 `kind`, `link`, `via`, `backend`, `present`, `battery` (`percent` or coarse
 `level`, `charging`, `estimated`), optional `components` (earbuds: `left`,
 `right`, `case`), `updated_at`, `stale`, `hidden`, `error`; and `issues[]`
-for problems the user can fix. Fields are only added within a schema
-version.
+for problems the user can fix. `code` values are stable; `detail` is text for
+people and follows `language`.
+
+## Compatibility promise
+
+Throughout 1.x, existing commands and options, `config.toml` keys and the
+fields of JSON schema 1 keep their meaning; new ones may be added, so ignore
+the fields you do not know. The Orla export, the human-readable output, the
+files in the state directory and the widget's QML are not part of this
+promise.
 
 ## Development
 
 ```sh
-cargo test
-cargo clippy --all-targets
+cargo test --locked
+cargo clippy --locked --all-targets -- -D warnings
 cargo fmt --check
-shellcheck install.sh uninstall.sh
+shellcheck install.sh uninstall.sh packaging/build-release.sh
 udevadm verify packaging/udev/70-perigauge.rules
 ```
 
 Layout: `src/` core and backends, `frontends/plasma/` widget,
 `packaging/` systemd/udev/desktop files and the release script, `branding/`
 identity, `docs/` landing page (`python3 docs/build.py`) and compatibility.
+
+To release: set the version in `Cargo.toml`, `Cargo.lock`, the widget's
+`metadata.json`, `contrib/orla/fixtures/` and the command above, add the
+`CHANGELOG.md` section and run `python3 docs/build.py`. Pushing the tag
+`v<version>` builds the tarball and opens a **draft** release to review and
+publish.
 
 [MIT](LICENSE) · [NOTICE](NOTICE) · [Changelog](CHANGELOG.md)
