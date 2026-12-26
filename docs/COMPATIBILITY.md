@@ -1,7 +1,7 @@
 # Compatibilidade do PeriGauge / Compatibility
 
-> **PeriGauge 1.0.** A matriz mostra a evidência de cada combinação de dispositivo e conexão. As leituras em hardware foram feitas com as versões alpha, e o código de leitura desses dispositivos não mudou na 1.0.
-> *PeriGauge 1.0. The matrix shows the evidence for each device and connection. Hardware readings were taken with the alpha builds, and the code that reads those devices did not change in 1.0.*
+> **PeriGauge 1.x.** A matriz mostra a evidência de cada combinação de dispositivo e conexão. As leituras em hardware foram feitas com as versões alpha, e o código de leitura desses dispositivos não mudou desde então.
+> *PeriGauge 1.x. The matrix shows the evidence for each device and connection. Hardware readings were taken with the alpha builds, and the code that reads those devices has not changed since.*
 
 ## Níveis de evidência / Evidence levels
 
@@ -30,4 +30,7 @@ Aviso em 20%, crítico em 10%, "vai desligar" em 5% e "carregado" em 100%; histe
 
 ## Frontends
 
-Principal: plasmoid do KDE Plasma 6. Extensão GNOME Shell: planejada para depois. / *Main: KDE Plasma 6 plasmoid. GNOME Shell extension: planned later.*
+| Frontend | Versões (*Versions*) | Evidência (*Evidence*) |
+|---|---|---|
+| Plasmoid KDE Plasma 6 | Plasma 6.6 | Sessão real com dispositivos reais, com a alpha.3. / *Real session with real devices, with alpha.3.* |
+| Extensão GNOME Shell (*GNOME Shell extension*) | 46.0, 47.10, 48.8, 49.10, 50.7, 51.2 | Carregada em cada versão, em sessão sem monitor dentro de contêiner e com leituras de exemplo; 46.0 também no modo Ubuntu (tema Yaru). Ainda sem uso em sessão real. / *Loaded in each version, in a headless session inside a container with sample readings; 46.0 also in Ubuntu mode (Yaru theme). Not yet used in a real session.* |
