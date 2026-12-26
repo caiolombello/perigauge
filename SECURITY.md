@@ -1,6 +1,9 @@
 # Security and privacy
 
-PeriGauge 0.1.0-alpha.1 is a pre-alpha with no production support guarantee.
+## Supported versions
+
+Security fixes go into the latest 1.x release. The 0.1.0 alphas are no longer
+supported; upgrade by installing the current release over them.
 
 ## What it accesses
 
@@ -69,7 +72,7 @@ it; installation is a separate step that requires `sudo` and is never done by
 
 ## Reporting
 
-Report problems with a synthetic or redacted `perigauge status --json` and a
-minimal description. Use GitHub private vulnerability reporting if it is
-enabled on the repository; otherwise open an issue asking for a private
-contact without disclosing details.
+Report vulnerabilities privately through
+[GitHub security advisories](https://github.com/caiolombello/perigauge/security/advisories/new),
+not in a public issue. Include a minimal description and, when it helps, a
+synthetic or redacted `perigauge status --json`.

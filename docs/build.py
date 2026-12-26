@@ -1,6 +1,7 @@
 """Generate docs/index.html (PT) and docs/en/index.html (EN) from one source."""
-import pathlib
+import pathlib, re
 DOCS = pathlib.Path(__file__).resolve().parent
+VERSION = re.search(r'^version = "(.+)"', (DOCS.parent / "Cargo.toml").read_text(), re.M)[1]
 
 def ic(n, cls=""):
     return f'<svg class="{cls}" aria-hidden="true" focusable="false"><use href="#i-{n}"/></svg>'
@@ -151,11 +152,11 @@ TPL = r'''<!doctype html>
   <h2>@@h_inst@@</h2>
   <p class="lead">@@inst_lead@@</p>
   <div class="code"><pre id="cmds"><code># @@inst_c1@@
-curl -LO https://github.com/caiolombello/perigauge/releases/download/v0.1.0-alpha.3/perigauge-0.1.0-alpha.3-x86_64-linux.tar.gz
-curl -LO https://github.com/caiolombello/perigauge/releases/download/v0.1.0-alpha.3/SHA256SUMS
+curl -LO https://github.com/caiolombello/perigauge/releases/download/v@@version@@/perigauge-@@version@@-x86_64-linux.tar.gz
+curl -LO https://github.com/caiolombello/perigauge/releases/download/v@@version@@/SHA256SUMS
 sha256sum -c SHA256SUMS
-tar xf perigauge-0.1.0-alpha.3-x86_64-linux.tar.gz
-cd perigauge-0.1.0-alpha.3
+tar xf perigauge-@@version@@-x86_64-linux.tar.gz
+cd perigauge-@@version@@
 # @@inst_c2@@
 ./install.sh --dry-run
 ./install.sh --enable-service</code></pre></div>
@@ -213,16 +214,16 @@ PT = dict(
  lang="pt-BR", oglocale="pt_BR", root="", home="./", compat="../COMPATIBILITY.md" if False else "COMPATIBILITY.md",
  canon="https://caiolombello.github.io/perigauge/",
  title="PeriGauge — bateria dos seus periféricos no Linux",
- desc="Monitor de bateria de mouses, teclados e fones Bluetooth para o desktop Linux. Núcleo em Rust, local, sem rede e sem telemetria. Pré-alpha 0.1.0-alpha.3.",
- ogalt="PeriGauge: bateria dos periféricos no Linux. Pré-alpha 0.1.0-alpha.3.",
+ desc="Monitor de bateria de mouses, teclados e fones Bluetooth para o desktop Linux. Núcleo em Rust, local, sem rede e sem telemetria. Versão @@version@@.",
+ ogalt="PeriGauge: bateria dos periféricos no Linux. Versão @@version@@.",
  skip="Ir para o conteúdo",
- prerelease="<strong>Pré-alpha 0.1.0-alpha.3.</strong> Leituras verificadas em hardware com Keychron M6, MX Keys via Bluetooth e Galaxy Buds3 Pro; receptores Logitech e MX Master 3S ainda dependem de validação em hardware.",
+ prerelease="<strong>Versão @@version@@.</strong> Leituras verificadas em hardware com Keychron M6, MX Keys via Bluetooth e Galaxy Buds3 Pro; receptores Logitech e MX Master 3S ainda dependem de validação em hardware.",
  navlabel="Seções", langlabel="Idioma",
  n1="Dispositivos", n2="Notificações", n3="Privacidade", n4="Instalação", n5="Roadmap",
- badge="Pré-alpha · Linux · KDE Plasma 6 primeiro",
+ badge="Estável · Linux · KDE Plasma 6 primeiro",
  h1="A bateria do mouse, do teclado e dos fones, no seu painel.",
  lead="PeriGauge mostra um medidor por dispositivo no painel, na área de trabalho e num popup, e avisa antes de acabar. Escolha gauge circular ou barras, incluindo fone esquerdo, direito e estojo. Dispositivos desconectados ficam ocultos por padrão. Um único binário em Rust, tudo local: sem Solaar, sem rede, sem telemetria.",
- cta1="Ver instalação (pré-alpha)", cta2="Dispositivos suportados", gh="Código no GitHub", releases="Releases",
+ cta1="Ver instalação", cta2="Dispositivos suportados", gh="Código no GitHub", releases="Releases",
  shot_styles="Estilo de exibição", shot_rings="Gauge", shot_bars="Barras",
  shot_rings_alt="PeriGauge em gauge: Keychron M6 41%, Galaxy Buds3 Pro esquerdo 83%, direito 80% e estojo 79%.",
  shot_bars_alt="PeriGauge em barras: Keychron M6 41%, Galaxy Buds3 Pro esquerdo 83%, direito 80% e estojo 79%.",
@@ -232,7 +233,7 @@ PT = dict(
  e1="Dispositivos", h_dev="O que funciona hoje, e com que evidência",
  dev_lead="Separamos o que foi testado em hardware do que ainda está em desenvolvimento. Nenhum dispositivo é listado como suportado sem indicar o nível de evidência.",
  tablelabel="Matriz de compatibilidade (role horizontalmente em telas estreitas)",
- tablecap="Compatibilidade por dispositivo e nível de evidência. Pré-alpha.",
+ tablecap="Compatibilidade por dispositivo e nível de evidência.",
  c1="Dispositivo", c2="Conexão", c3="Backend", c4="Evidência", c5="Observações",
  c_ult="Receptor Keychron Ultra-Link 8K", c_ult2="Protocolo HID de fornecedor",
  c_receiver="Receptor Unifying", c_lg="Receptor Bolt ou Bluetooth", c_lg2="HID++ 2.0 direto (sem Solaar)",
@@ -262,17 +263,17 @@ PT = dict(
  p2h="Sem telemetria", p2="Nenhuma métrica de uso é coletada ou enviada.",
  p3h="Sem Solaar", p3="O suporte Logitech usa HID++ 2.0 direto, sem depender do Solaar.",
  p4h="Daemon de usuário", p4="Um binário único, <code>perigauge</code>, rodando como serviço <code>systemd --user</code>, sem root.",
- e4="Instalação", h_inst="Instalação (pré-alpha)",
- inst_lead="Binário para Linux x86_64 com glibc 2.39 ou superior, testado no Ubuntu 26.04 com KDE Plasma 6. Confira o checksum e simule antes de instalar; tudo vai para o seu usuário, sem sudo. Para compilar do código-fonte, veja o README.",
+ e4="Instalação", h_inst="Instale no seu usuário",
+ inst_lead="Binário para Linux x86_64 com glibc 2.34 ou superior e systemd; o widget exige KDE Plasma 6. Confira o checksum e simule antes de instalar; tudo vai para o seu usuário, sem sudo. Para compilar do código-fonte, veja o README.",
  inst_c1="baixar a release e conferir o checksum", inst_c2="simular; depois instalar com o serviço de notificações",
  copy="Copiar comandos", copied="Comandos copiados.", failed="Não foi possível copiar.",
  udev="O acesso HID sem root exige uma regra udev. É um passo explícito e separado, com sudo, documentado no repositório; a instalação nunca o executa sozinha.",
  e5="Roadmap", h_road="O que vem a seguir",
- m1h="0.1.0-alpha.3", m1="Desconectados ocultos por padrão e leitura do MX Keys via Bluetooth verificada. Publicado em outubro de 2026.",
+ m1h="PeriGauge 1.0", m1="Primeira versão estável: comandos, configuração e contrato JSON mantêm compatibilidade em toda a série 1.x.",
  m2h="Plasmoid KDE Plasma 6", m2="Baterias sempre à vista no painel e na área de trabalho; popup com o mesmo estilo do painel.",
  m3h="Extensão GNOME Shell", m3="Planejada para depois do plasmoid.",
  m4h="Mais dispositivos", m4="Mais periféricos conforme houver hardware para verificar. Cada um com seu nível de evidência.",
- foot="PeriGauge · pré-alpha · local-first.",
+ foot="PeriGauge · local-first.",
  langlinks='<a href="./" lang="pt-BR" hreflang="pt-BR" aria-current="page">Português</a><a href="en/" lang="en" hreflang="en">English</a>',
 )
 EN = dict(PT)
@@ -280,16 +281,16 @@ EN.update(
  lang="en", oglocale="en_US", root="../", home="./", compat="../COMPATIBILITY.md",
  canon="https://caiolombello.github.io/perigauge/en/",
  title="PeriGauge — peripheral battery on your Linux desktop",
- desc="Battery monitor for Bluetooth mice, keyboards and headphones on the Linux desktop. Rust core, fully local, no network, no telemetry. Pre-alpha 0.1.0-alpha.3.",
- ogalt="PeriGauge: peripheral battery on Linux. Pre-alpha 0.1.0-alpha.3.",
+ desc="Battery monitor for Bluetooth mice, keyboards and headphones on the Linux desktop. Rust core, fully local, no network, no telemetry. Version @@version@@.",
+ ogalt="PeriGauge: peripheral battery on Linux. Version @@version@@.",
  skip="Skip to content",
- prerelease="<strong>Pre-alpha 0.1.0-alpha.3.</strong> Battery readings verified on hardware with Keychron M6, MX Keys over Bluetooth and Galaxy Buds3 Pro; Logitech receivers and MX Master 3S still await hardware validation.",
+ prerelease="<strong>Version @@version@@.</strong> Battery readings verified on hardware with Keychron M6, MX Keys over Bluetooth and Galaxy Buds3 Pro; Logitech receivers and MX Master 3S still await hardware validation.",
  navlabel="Sections", langlabel="Language",
  n1="Devices", n2="Notifications", n3="Privacy", n4="Install", n5="Roadmap",
- badge="Pre-alpha · Linux · KDE Plasma 6 first",
+ badge="Stable · Linux · KDE Plasma 6 first",
  h1="Your mouse, keyboard and headphone battery, right in your panel.",
  lead="PeriGauge shows a meter for each device in the panel, on the desktop and in a popup, and warns you before they run out. Choose circular gauges or bars, including left bud, right bud and case. Disconnected devices are hidden by default. A single Rust binary, fully local: no Solaar, no network, no telemetry.",
- cta1="See install (pre-alpha)", cta2="Supported devices", gh="Source on GitHub", releases="Releases",
+ cta1="See install", cta2="Supported devices", gh="Source on GitHub", releases="Releases",
  shot_styles="Display style", shot_rings="Gauge", shot_bars="Bars",
  shot_rings_alt="PeriGauge gauges: Keychron M6 41%, Galaxy Buds3 Pro left 83%, right 80% and case 79%.",
  shot_bars_alt="PeriGauge bars: Keychron M6 41%, Galaxy Buds3 Pro left 83%, right 80% and case 79%.",
@@ -299,7 +300,7 @@ EN.update(
  e1="Devices", h_dev="What works today, and with what evidence",
  dev_lead="We separate what was tested on hardware from what is still in development. No device is listed as supported without its evidence level.",
  tablelabel="Compatibility matrix (scroll horizontally on narrow screens)",
- tablecap="Compatibility by device and evidence level. Pre-alpha.",
+ tablecap="Compatibility by device and evidence level.",
  c1="Device", c2="Connection", c3="Backend", c4="Evidence", c5="Notes",
  c_ult="Keychron Ultra-Link 8K receiver", c_ult2="Vendor HID protocol",
  c_receiver="Unifying receiver", c_lg="Bolt receiver or Bluetooth", c_lg2="Direct HID++ 2.0 (no Solaar)",
@@ -329,17 +330,17 @@ EN.update(
  p2h="No telemetry", p2="No usage metrics are collected or sent.",
  p3h="No Solaar", p3="Logitech support uses direct HID++ 2.0, with no Solaar dependency.",
  p4h="User daemon", p4="One binary, <code>perigauge</code>, running as a <code>systemd --user</code> service, no root.",
- e4="Install", h_inst="Install (pre-alpha)",
- inst_lead="Binary for Linux x86_64 with glibc 2.39 or newer, tested on Ubuntu 26.04 with KDE Plasma 6. Check the checksum and dry-run before installing; everything goes to your user, no sudo. To build from source, see the README.",
+ e4="Install", h_inst="Install for your user",
+ inst_lead="Binary for Linux x86_64 with glibc 2.34 or newer and systemd; the widget needs KDE Plasma 6. Check the checksum and dry-run before installing; everything goes to your user, no sudo. To build from source, see the README.",
  inst_c1="download the release and check the checksum", inst_c2="dry-run; then install with the notification service",
  copy="Copy commands", copied="Commands copied.", failed="Could not copy.",
  udev="Root-less HID access needs a udev rule. It is an explicit, separate step that uses sudo, documented in the repository; the installer never runs it on its own.",
  e5="Roadmap", h_road="What comes next",
- m1h="0.1.0-alpha.3", m1="Disconnected devices hidden by default and MX Keys battery reading verified over Bluetooth. Published October 2026.",
+ m1h="PeriGauge 1.0", m1="First stable release: commands, configuration and the JSON contract stay compatible throughout 1.x.",
  m2h="KDE Plasma 6 plasmoid", m2="Always-visible batteries in the panel and on the desktop; popup follows the panel style.",
  m3h="GNOME Shell extension", m3="Planned for after the plasmoid.",
  m4h="More devices", m4="More peripherals as hardware is available to verify. Each with its own evidence level.",
- foot="PeriGauge · pre-alpha · local-first.",
+ foot="PeriGauge · local-first.",
  langlinks='<a href="../" lang="pt-BR" hreflang="pt-BR">Português</a><a href="./" lang="en" hreflang="en" aria-current="page">English</a>',
 )
 for L, path in ((PT, DOCS/"index.html"), (EN, DOCS/"en"/"index.html")):
@@ -353,6 +354,7 @@ for L, path in ((PT, DOCS/"index.html"), (EN, DOCS/"en"/"index.html")):
     html = TPL
     for k, v in L.items():
         html = html.replace(f"@@{k}@@", v)
+    html = html.replace("@@version@@", VERSION)
     assert "@@" not in html, [w for w in html.split("@@")[1::2]]
     path.write_text(html, encoding="utf-8")
 print("written")

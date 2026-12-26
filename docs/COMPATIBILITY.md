@@ -1,7 +1,7 @@
 # Compatibilidade do PeriGauge / Compatibility
 
-> **Pré-alpha 0.1.0-alpha.3.** Esta matriz descreve o estado do desenvolvimento, não uma promessa de suporte.
-> *Pre-alpha 0.1.0-alpha.3. This matrix describes development status, not a support promise.*
+> **PeriGauge 1.0.** A matriz mostra a evidência de cada combinação de dispositivo e conexão. As leituras em hardware foram feitas com as versões alpha, e o código de leitura desses dispositivos não mudou na 1.0.
+> *PeriGauge 1.0. The matrix shows the evidence for each device and connection. Hardware readings were taken with the alpha builds, and the code that reads those devices did not change in 1.0.*
 
 ## Níveis de evidência / Evidence levels
 
