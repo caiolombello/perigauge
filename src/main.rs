@@ -1,8 +1,6 @@
-use std::fs::OpenOptions;
-use std::os::fd::AsRawFd;
-use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 use std::process::ExitCode;
+use std::sync::OnceLock;
 use std::thread;
 use std::time::Duration;
 
@@ -12,21 +10,36 @@ use perigauge::config::{self, Config};
 use perigauge::model::{Charging, Device, Kind, Snapshot, now};
 use perigauge::{hidraw, notify};
 
-const HELP: &str = "\
-PeriGauge — bateria de periféricos sem fio / wireless peripheral batteries
+const HELP_EN: &str = "\
+PeriGauge — wireless peripheral batteries
 
-Uso / usage:
-  perigauge status [--json] [--refresh]   níveis atuais / current levels
+Usage:
+  perigauge status [--json] [--refresh]   current levels
+  perigauge daemon                        user service with notifications
+  perigauge doctor                        access and backend diagnosis
+  perigauge notify-test                   send a test notification
   perigauge export orla enable [--with-names]|disable|status
-                                          exportação passiva / passive export
-  perigauge daemon                        serviço de usuário com notificações
-  perigauge doctor                        diagnóstico de acesso e backends
-  perigauge notify-test                   envia uma notificação de teste
+                                          passive export (experimental)
   perigauge --version
 ";
 
+const HELP_PT: &str = "\
+PeriGauge — bateria de periféricos sem fio
+
+Uso:
+  perigauge status [--json] [--refresh]   níveis atuais
+  perigauge daemon                        serviço de usuário com notificações
+  perigauge doctor                        diagnóstico de acesso e backends
+  perigauge notify-test                   envia uma notificação de teste
+  perigauge export orla enable [--with-names]|disable|status
+                                          exportação passiva (experimental)
+  perigauge --version
+";
+
+/// CLI texts follow `language` in config.toml, like the notifications.
 fn t(pt: &'static str, en: &'static str) -> &'static str {
-    if notify::portuguese() { pt } else { en }
+    static PORTUGUESE: OnceLock<bool> = OnceLock::new();
+    if *PORTUGUESE.get_or_init(|| Config::load().0.portuguese()) { pt } else { en }
 }
 
 fn main() -> ExitCode {
@@ -44,11 +57,15 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         "--help" | "-h" | "help" => {
-            print!("{HELP}");
+            print!("{}", t(HELP_PT, HELP_EN));
             ExitCode::SUCCESS
         }
         other => {
-            eprintln!("perigauge: {}: {other}\n\n{HELP}", t("comando desconhecido", "unknown command"));
+            eprintln!(
+                "perigauge: {}: {other}\n\n{}",
+                t("comando desconhecido", "unknown command"),
+                t(HELP_PT, HELP_EN)
+            );
             ExitCode::from(2)
         }
     }
@@ -214,20 +231,8 @@ fn print_table(snapshot: &Snapshot) {
     }
 }
 
-/// Keeps a single daemon per user session.
-fn daemon_lock() -> std::io::Result<std::fs::File> {
-    let dir = config::state_dir();
-    config::ensure_private_dir(&dir)?;
-    let file = OpenOptions::new().create(true).truncate(false).write(true).mode(0o600).open(dir.join("daemon.lock"))?;
-    // SAFETY: flock on a valid, owned descriptor; held for the process lifetime.
-    if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
-        return Err(std::io::Error::last_os_error());
-    }
-    Ok(file)
-}
-
 fn daemon() -> ExitCode {
-    let _lock = match daemon_lock() {
+    let _lock = match collect::daemon_lock() {
         Ok(lock) => lock,
         Err(error) => {
             eprintln!(
@@ -317,6 +322,7 @@ fn info(text: String) {
     println!("[--]  {text}");
 }
 
+/// A report for people: findings never change the exit code.
 fn doctor() -> ExitCode {
     println!("perigauge {}", env!("CARGO_PKG_VERSION"));
     let (config, warnings) = Config::load();
@@ -395,7 +401,7 @@ fn doctor() -> ExitCode {
     match collect::load_snapshot() {
         Some(snapshot) => {
             let age = now() - snapshot.generated_at;
-            let alive = snapshot.source == "daemon" && age < 3.0 * config.interval_seconds as f64;
+            let alive = collect::daemon_running() && age < 3.0 * config.interval_seconds as f64;
             check(
                 alive,
                 format!(
