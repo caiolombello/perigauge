@@ -9,8 +9,8 @@
 [Português](https://caiolombello.github.io/perigauge/) ·
 [Releases](https://github.com/caiolombello/perigauge/releases)
 
-Battery levels of your wireless mouse, keyboard and earbuds in the Linux
-panel, with low-battery notifications. One Rust binary, local only, no Solaar.
+Battery levels of your wireless mouse, keyboard and earbuds in the KDE Plasma
+or GNOME panel, with low-battery notifications. One Rust binary, local only, no Solaar.
 
 Battery readings verified on hardware: Keychron M6 through the Ultra-Link 8K
 receiver, MX Keys over Bluetooth and Galaxy Buds3 Pro over Bluetooth (left,
@@ -28,12 +28,12 @@ still await hardware validation. See [compatibility](docs/COMPATIBILITY.md).
 
 ## Install
 
-Linux x86_64 with glibc 2.34 or newer, systemd and D-Bus; KDE Plasma 6 for the
-widget. From the
+Linux x86_64 with glibc 2.34 or newer, systemd and D-Bus. The panel part
+needs KDE Plasma 6 or GNOME Shell 46 to 51. From the
 [release](https://github.com/caiolombello/perigauge/releases):
 
 ```sh
-v=1.0.0
+v=1.1.0
 curl -LO https://github.com/caiolombello/perigauge/releases/download/v$v/perigauge-$v-x86_64-linux.tar.gz
 curl -LO https://github.com/caiolombello/perigauge/releases/download/v$v/SHA256SUMS
 sha256sum -c SHA256SUMS
@@ -48,13 +48,20 @@ root; it builds the binary first.
 
 To upgrade, run the new version's `./install.sh`: it keeps your settings and
 restarts the service if it is running. Plasma loads the new widget at the next
-login or after `systemctl --user restart plasma-plasmashell.service`.
+login or after `systemctl --user restart plasma-plasmashell.service`; GNOME
+loads the new extension at the next login.
 
 `install.sh` writes only to your XDG directories: the binary in
 `~/.local/bin`, the user service, a desktop entry (notification identity),
-icons and the Plasma widget. It never uses `sudo` and never edits panels; add
-the **PeriGauge** widget yourself. HID access without root needs the udev
-rule, a separate explicit step — read [SECURITY.md](SECURITY.md) first:
+icons and, for each desktop it finds, the Plasma widget or the GNOME extension.
+It never uses `sudo`, never edits panels and never enables extensions:
+
+- **KDE Plasma**: add the **PeriGauge** widget in the panel edit mode.
+- **GNOME**: log out and in again, then run
+  `gnome-extensions enable perigauge@caiolombello.github.io`.
+
+HID access without root needs the udev rule, a separate explicit step — read
+[SECURITY.md](SECURITY.md) first:
 
 ```sh
 sudo install -m 644 packaging/udev/70-perigauge.rules /etc/udev/rules.d/
@@ -76,6 +83,12 @@ card. Their last reading is kept for reconnection; enable **Show devices that
 are out of range** in the widget settings to display it. Upgrades preserve
 saved preferences: if an earlier installation still shows disconnected
 devices, uncheck that option.
+
+The GNOME extension shows the same meters in the top bar and a menu with every
+device, its state and the age of the reading. When there are more than six
+batteries, the bar keeps the lowest ones. Its settings choose between all
+devices, only the lowest one or just an icon, between circles and bars, and
+whether to show devices that are out of range.
 
 ```sh
 perigauge status            # table
@@ -202,7 +215,7 @@ people and follows `language`.
 Throughout 1.x, existing commands and options, `config.toml` keys and the
 fields of JSON schema 1 keep their meaning; new ones may be added, so ignore
 the fields you do not know. The Orla export, the human-readable output, the
-files in the state directory and the widget's QML are not part of this
+files in the state directory, the widget's QML and the extension's code are not part of this
 promise.
 
 ## Development
@@ -212,15 +225,17 @@ cargo test --locked
 cargo clippy --locked --all-targets -- -D warnings
 cargo fmt --check
 shellcheck install.sh uninstall.sh packaging/build-release.sh
+gjs -m frontends/gnome/tests/model.js
 udevadm verify packaging/udev/70-perigauge.rules
 ```
 
 Layout: `src/` core and backends, `frontends/plasma/` widget,
+`frontends/gnome/` extension (`model.js` has the logic and no Shell imports),
 `packaging/` systemd/udev/desktop files and the release script, `branding/`
 identity, `docs/` landing page (`python3 docs/build.py`) and compatibility.
 
-To release: set the version in `Cargo.toml`, `Cargo.lock`, the widget's
-`metadata.json`, `contrib/orla/fixtures/` and the command above, add the
+To release: set the version in `Cargo.toml`, `Cargo.lock`, the
+`metadata.json` of the widget and of the extension, `contrib/orla/fixtures/` and the command above, add the
 `CHANGELOG.md` section and run `python3 docs/build.py`. Pushing the tag
 `v<version>` builds the tarball and opens a **draft** release to review and
 publish.

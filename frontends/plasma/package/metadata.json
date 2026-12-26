@@ -5,7 +5,7 @@
     "Name": "PeriGauge",
     "Description": "Battery levels of wireless peripherals (mice, keyboards, earbuds)",
     "Icon": "perigauge",
-    "Version": "1.0.0",
+    "Version": "1.1.0",
     "License": "MIT",
     "Website": "https://caiolombello.github.io/perigauge/",
     "BugReportUrl": "https://github.com/caiolombello/perigauge/issues",

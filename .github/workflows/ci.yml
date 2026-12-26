@@ -47,8 +47,19 @@ jobs:
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
           grep -Fq "\"Version\": \"${version}\"" frontends/plasma/package/metadata.json
+          grep -Fq "\"version-name\": \"${version}\"" frontends/gnome/perigauge@*/metadata.json
           grep -Fxq "v=${version}" README.md
           grep -Fq "## ${version} " CHANGELOG.md
+
+  gnome:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gjs libglib2.0-bin
+      - run: gjs -m frontends/gnome/tests/model.js
+      - run: glib-compile-schemas --strict --dry-run frontends/gnome/perigauge@caiolombello.github.io/schemas
 
   package:
     runs-on: ubuntu-24.04
@@ -63,3 +74,4 @@ jobs:
           tar xf dist/*.tar.gz -C "$RUNNER_TEMP"
           "$RUNNER_TEMP"/perigauge-*/target/release/perigauge --version
           "$RUNNER_TEMP"/perigauge-*/install.sh --dry-run
+          test -f "$RUNNER_TEMP"/perigauge-*/frontends/gnome/perigauge@*/extension.js

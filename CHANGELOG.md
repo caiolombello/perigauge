@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 — 2026-12-26
+
+- New GNOME Shell extension for GNOME 46 to 51: battery meters in the top bar,
+  a menu with every device, circles or bars, light and dark themes, keyboard
+  navigation and screen reader names.
+- `install.sh` installs the extension when GNOME Shell is present, without
+  enabling it, and `uninstall.sh` removes it.
+
+Known limitations: the extension was tested in headless GNOME Shell sessions
+with sample readings, not yet in a daily desktop session. Its texts, like the
+Plasma widget's, are in English only.
+
 ## 1.0.0 — 2026-12-26
 
 First stable release. Commands, `config.toml` and JSON schema 1 stay

@@ -1,0 +1,26 @@
+/* Severity colours come from branding/tokens.json: dark surfaces first. */
+.perigauge-ok { color: #5fd38d; }
+.perigauge-warn { color: #ffc15c; }
+.perigauge-critical { color: #ff8a80; }
+.perigauge-unknown { color: #b4bad9; }
+.perigauge-on-light .perigauge-ok { color: #0b6b3a; }
+.perigauge-on-light .perigauge-warn { color: #8a5300; }
+.perigauge-on-light .perigauge-critical { color: #b3261e; }
+.perigauge-on-light .perigauge-unknown { color: #4a5273; }
+
+.perigauge-panel { spacing: 8px; }
+.perigauge-panel-meter { spacing: 4px; }
+.perigauge-text-critical { font-weight: 900; }
+.perigauge-small-icon { icon-size: 14px; }
+
+.perigauge-popup { width: 28em; }
+.perigauge-scroll { max-height: 36em; }
+.perigauge-title, .perigauge-name { font-weight: bold; }
+.perigauge-value { font-size: 1.3em; font-weight: bold; }
+.perigauge-secondary { font-size: 0.9em; }
+.perigauge-heading { spacing: 8px; }
+.perigauge-state { spacing: 5px; }
+.perigauge-parts { spacing: 12px; padding-top: 6px; }
+.perigauge-button { padding: 6px 10px; }
+.perigauge-message { spacing: 6px; }
+.perigauge-command { font-family: monospace; font-size: 0.85em; }

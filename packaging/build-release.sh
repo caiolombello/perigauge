@@ -29,7 +29,8 @@ install -m 644 "${repo}/README.md" "${repo}/LICENSE" "${repo}/NOTICE" "${repo}/S
 install -m 644 "${repo}/branding/perigauge.svg" "${repo}/branding/perigauge-symbolic.svg" "${repo}/branding/perigauge-wordmark-dark.svg" "${repo}/branding/perigauge-wordmark-light.svg" "${stage}/branding/"
 install -m 644 "${repo}/docs/COMPATIBILITY.md" "${stage}/docs/"
 cp -R "${repo}/packaging" "${stage}/packaging"
-cp -R "${repo}/frontends/plasma" "${stage}/frontends/plasma"
+cp -R "${repo}/frontends/plasma" "${repo}/frontends/gnome" "${stage}/frontends/"
+rm -r -- "${stage}/frontends/gnome/tests"
 rm -f -- "${stage}/packaging/build-release.sh"
 
 tarball="${name}-${arch}-linux.tar.gz"

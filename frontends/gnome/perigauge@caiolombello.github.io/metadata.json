@@ -1,0 +1,9 @@
+{
+  "uuid": "perigauge@caiolombello.github.io",
+  "name": "PeriGauge",
+  "description": "Battery levels of wireless peripherals (mice, keyboards, earbuds). Needs the perigauge program.",
+  "url": "https://github.com/caiolombello/perigauge",
+  "version-name": "1.1.0",
+  "settings-schema": "org.gnome.shell.extensions.perigauge",
+  "shell-version": ["46", "47", "48", "49", "50", "51"]
+}

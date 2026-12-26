@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install PeriGauge for the current user only (XDG locations). Never uses sudo
-# and never edits Plasma panels; the udev rule is a separate, explicit step.
+# and never edits panels or enables extensions; the udev rule is a separate, explicit step.
 set -euo pipefail
 
 usage() {
@@ -30,6 +30,9 @@ data_home="${XDG_DATA_HOME:-${HOME}/.local/share}"
 binary="${repo}/target/release/perigauge"
 plasmoid="${repo}/frontends/plasma/package"
 plasmoid_id="io.github.caiolombello.perigauge"
+extension_id="perigauge@caiolombello.github.io"
+extension="${repo}/frontends/gnome/${extension_id}"
+extension_dir="${data_home}/gnome-shell/extensions/${extension_id}"
 
 run() {
     if (( dry_run )); then
@@ -75,6 +78,26 @@ if [[ -d "${plasmoid}" ]] && command -v kpackagetool6 >/dev/null; then
     fi
 fi
 
+extension_installed=0
+if [[ -d "${extension}" ]] && command -v gnome-shell >/dev/null; then
+    # Debian and Ubuntu keep this tool outside PATH unless libglib2.0-bin is installed.
+    compile_schemas=$(command -v glib-compile-schemas || true)
+    for tool in /usr/lib/*/glib-2.0/glib-compile-schemas; do
+        [[ -n "${compile_schemas}" || ! -x "${tool}" ]] || compile_schemas="${tool}"
+    done
+    if [[ -n "${compile_schemas}" ]]; then
+        if [[ -e "${extension_dir}" || -L "${extension_dir}" ]]; then
+            run rm -r -- "${extension_dir}"
+        fi
+        run install -d "${extension_dir%/*}"
+        run cp -R "${extension}" "${extension_dir}"
+        run "${compile_schemas}" --strict "${extension_dir}/schemas"
+        extension_installed=1
+    else
+        printf 'install.sh: GNOME extension skipped: glib-compile-schemas not found\n' >&2
+    fi
+fi
+
 if command -v systemctl >/dev/null; then
     run systemctl --user daemon-reload
     # On upgrades, replace a running daemon of the previous version.
@@ -95,11 +118,16 @@ PeriGauge installed for ${USER:-this user}. No panel was changed.
 Next steps:
   - Check access:        perigauge doctor
   - Notifications:       systemctl --user enable --now perigauge.service
-  - Widget:              add "PeriGauge" in the panel edit mode
   - HID access (sudo, review SECURITY.md first):
       sudo install -m 644 "${data_home}/perigauge/70-perigauge.rules" /etc/udev/rules.d/
       sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=hidraw
 EOF
+if [[ -d "${plasmoid}" ]] && command -v kpackagetool6 >/dev/null; then
+    printf '  - Plasma widget:       add "PeriGauge" in the panel edit mode\n'
+fi
+if (( extension_installed )); then
+    printf '  - GNOME extension:     log out and in again, then run\n      gnome-extensions enable %s\n' "${extension_id}"
+fi
 if (( widget_upgraded )); then
     printf '  - Upgraded widget:     log in again, or run\n      systemctl --user restart plasma-plasmashell.service\n'
 fi

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <enum id="org.gnome.shell.extensions.perigauge.panel-mode">
+    <value nick="all" value="0"/>
+    <value nick="lowest" value="1"/>
+    <value nick="icon" value="2"/>
+  </enum>
+  <enum id="org.gnome.shell.extensions.perigauge.display-style">
+    <value nick="rings" value="0"/>
+    <value nick="bars" value="1"/>
+  </enum>
+  <schema id="org.gnome.shell.extensions.perigauge" path="/org/gnome/shell/extensions/perigauge/">
+    <key name="update-interval" type="u">
+      <range min="5" max="3600"/>
+      <default>30</default>
+      <summary>Refresh interval in seconds</summary>
+    </key>
+    <key name="panel-mode" enum="org.gnome.shell.extensions.perigauge.panel-mode">
+      <default>'all'</default>
+      <summary>What the top bar shows: every battery, the lowest one or only an icon</summary>
+    </key>
+    <key name="display-style" enum="org.gnome.shell.extensions.perigauge.display-style">
+      <default>'rings'</default>
+      <summary>Battery meter style</summary>
+    </key>
+    <key name="show-out-of-range" type="b">
+      <default>false</default>
+      <summary>Show devices that are out of range</summary>
+    </key>
+  </schema>
+</schemalist>

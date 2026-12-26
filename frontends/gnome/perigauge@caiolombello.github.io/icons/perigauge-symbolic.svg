@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
+  <!-- branding/perigauge-symbolic.svg with the ring as filled shapes: GNOME recolours symbolic icons by their fill. -->
+  <path fill="#232629" opacity=".35" d="M18.6 3.2A11 11 0 0 1 20.8 18.6L19.2 17.4A9 9 0 0 0 17.4 4.8z"/>
+  <path fill="#232629" d="M3.2 18.6A11 11 0 0 1 18.6 3.2L17.4 4.8A9 9 0 0 0 4.8 17.4z"/>
+  <path fill="#232629" fill-rule="evenodd" d="M9 11a3 3 0 0 1 6 0v3a3 3 0 0 1-6 0zM11 10h2v3h-2z"/>
+</svg>
