@@ -1,0 +1,35 @@
+name: Release
+
+# Builds the tarball from a version tag and opens a draft release.
+# Publishing the draft stays a manual step.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tag matches the version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          test "v${version}" = "${GITHUB_REF_NAME}"
+      # The Debian release sets the oldest glibc the binary runs on.
+      - run: docker run --rm -v "$PWD:/src" -w /src rust:1.100.1-bookworm packaging/build-release.sh
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v heading="## ${GITHUB_REF_NAME#v} " \
+            'index($0, "## ") == 1 { found = index($0, heading) == 1; next } found' \
+            CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          test -s "$RUNNER_TEMP/notes.md"
+          gh release create "${GITHUB_REF_NAME}" --draft --verify-tag \
+            --title "PeriGauge ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md" \
+            dist/*.tar.gz dist/SHA256SUMS

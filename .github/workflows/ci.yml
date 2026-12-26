@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
+      - run: cargo +stable fmt --check
+      - run: cargo +stable clippy --locked --all-targets -- -D warnings
+      - run: cargo +stable test --locked
+
+  msrv:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.85 --profile minimal
+      - run: cargo +1.85 check --locked
+
+  files:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: shellcheck install.sh uninstall.sh packaging/build-release.sh
+      - run: udevadm verify packaging/udev/70-perigauge.rules
+      - name: The site matches its generator
+        run: python3 docs/build.py && git diff --exit-code docs/
+      - name: Versions agree
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          grep -Fq "\"Version\": \"${version}\"" frontends/plasma/package/metadata.json
+          grep -Fxq "v=${version}" README.md
+          grep -Fq "## ${version} " CHANGELOG.md
+
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Same container as release.yml.
+      - run: docker run --rm -v "$PWD:/src" -w /src rust:1.100.1-bookworm packaging/build-release.sh
+      - name: The tarball holds a working binary
+        run: |
+          tar xf dist/*.tar.gz -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP"/perigauge-*/target/release/perigauge --version
+          "$RUNNER_TEMP"/perigauge-*/install.sh --dry-run
